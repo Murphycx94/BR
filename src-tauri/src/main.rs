@@ -10,11 +10,12 @@ use std::{
 use tauri::{
     menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu},
     webview::PageLoadEvent,
-    AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Wry,
+    AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, Wry,
 };
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 use tauri_plugin_opener::OpenerExt;
+use tauri_plugin_updater::{Update, UpdaterExt};
 
 const DESKTOP_JS: &str = include_str!("../desktop.js");
 const SELFTEST_JS: &str = include_str!("../selftest.js");
@@ -27,6 +28,59 @@ const REVEAL: &str = "在访达中显示";
 const REVEAL: &str = "在文件夹中显示";
 
 struct Zoom(Mutex<f64>);
+
+// ---- 自动更新：从 GitHub Releases 的 latest.json 检查，签名校验后安装 ----
+
+/// 检查到但尚未安装的更新
+struct PendingUpdate(Mutex<Option<Update>>);
+
+#[derive(serde::Serialize)]
+struct UpdateInfo {
+    version: String,
+    notes: Option<String>,
+}
+
+#[derive(serde::Serialize)]
+struct UpdateStatus {
+    current: String,
+    update: Option<UpdateInfo>,
+}
+
+#[tauri::command]
+async fn check_update(app: AppHandle, pending: State<'_, PendingUpdate>) -> Result<UpdateStatus, String> {
+    let current = app.package_info().version.to_string();
+    if std::env::var_os("XIAOYE_SELFTEST").is_some() {
+        return Ok(UpdateStatus { current, update: None });
+    }
+    let update = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| format!("暂时无法检查更新：{e}"))?;
+    let info = update.as_ref().map(|u| UpdateInfo { version: u.version.clone(), notes: u.body.clone() });
+    *pending.0.lock().unwrap() = update;
+    Ok(UpdateStatus { current, update: info })
+}
+
+/// 下载（向页面推送 update-progress 事件）、校验签名、安装，然后重启
+#[tauri::command]
+async fn install_update(app: AppHandle, pending: State<'_, PendingUpdate>) -> Result<(), String> {
+    let update = pending.0.lock().unwrap().take().ok_or("没有待安装的更新，请重新检查")?;
+    let progress = app.clone();
+    let mut done: u64 = 0;
+    update
+        .download_and_install(
+            move |chunk, total| {
+                done += chunk as u64;
+                let _ = progress.emit("update-progress", (done, total));
+            },
+            || {},
+        )
+        .await
+        .map_err(|e| format!("更新失败：{e}"))?;
+    app.restart();
+}
 
 /// 自动化检查时跳过保存对话框，直接写入该目录
 fn auto_dir() -> Option<PathBuf> {
@@ -176,6 +230,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         true,
         &[
             &about,
+            &item("check_update", "检查更新…", None)?,
             &sep()?,
             &PredefinedMenuItem::services(app, Some("服务"))?,
             &sep()?,
@@ -249,7 +304,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     return Menu::with_items(app, &[&app_menu, &file, &edit, &view, &window]);
     #[cfg(not(target_os = "macos"))]
     {
-        let help = Submenu::with_items(app, "帮助", true, &[&about])?;
+        let help = Submenu::with_items(app, "帮助", true, &[&item("check_update", "检查更新…", None)?, &sep()?, &about])?;
         Menu::with_items(app, &[&file, &edit, &view, &window, &help])
     }
 }
@@ -266,6 +321,7 @@ fn on_menu(app: &AppHandle, id: &str) {
             });
         }
         "save_offline" => drop(w.eval("save()")),
+        "check_update" => drop(w.eval("window.__xiaoyeUpdate && window.__xiaoyeUpdate.check(true)")),
         "print" => drop(w.print()),
         "copy_prompt" => drop(w.eval("copyText()")),
         "top" => drop(w.eval("scrollTo({top:0,behavior:'smooth'})")),
@@ -300,8 +356,17 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Zoom(Mutex::new(1.0)))
-        .invoke_handler(tauri::generate_handler![save_file, copy_text, open_external, selftest_report])
+        .manage(PendingUpdate(Mutex::new(None)))
+        .invoke_handler(tauri::generate_handler![
+            save_file,
+            copy_text,
+            open_external,
+            selftest_report,
+            check_update,
+            install_update
+        ])
         .on_menu_event(|app, event| on_menu(app, event.id().as_ref()))
         .setup(|app| {
             let handle = app.handle().clone();

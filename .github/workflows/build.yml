@@ -1,19 +1,54 @@
-name: 构建桌面版
+name: 构建与发布桌面版
 
+# 推送到 main：读取 package.json 版本号，若 v<版本> 尚未发布，则签名打包、自检，全部通过后自动发布 Release。
+# 客户端通过 Release 中的 latest.json 检查更新。版本号未变时只构建和检查，不发布。
 on:
   push:
-    branches: [main, master]
-    tags: ['v*']
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  version:
+    name: 检测版本
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          v=$(node -p "require('./package.json').version")
+          c=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
+          if [ "$c" != "$v" ]; then
+            echo "::error::src-tauri/Cargo.toml 版本 $c 与 package.json 版本 $v 不一致，请用 npm run bump 修改版本号"
+            exit 1
+          fi
+          release=false
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+              echo "v$v 已发布，本次只构建检查"
+            else
+              release=true
+              echo "检测到新版本 v$v，构建通过后自动发布"
+            fi
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "### 版本 v$v · 发布：$release" >> "$GITHUB_STEP_SUMMARY"
+
   build:
+    needs: version
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, selftest: true }
@@ -22,6 +57,9 @@ jobs:
           - { name: macos-x64, os: macos-latest, target: x86_64-apple-darwin, selftest: false }
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
+    env:
+      RELEASE: ${{ needs.version.outputs.release }}
+      VERSION: ${{ needs.version.outputs.version }}
     defaults:
       run:
         shell: bash
@@ -44,7 +82,19 @@ jobs:
         run: npm test
 
       - name: 打包
-        run: npx tauri build --target ${{ matrix.target }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ "$RELEASE" = "true" ]; then
+            if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+              echo "::error::缺少仓库密钥 TAURI_SIGNING_PRIVATE_KEY，无法生成可自动更新的签名包。请在 Settings → Secrets and variables → Actions 中添加。"
+              exit 1
+            fi
+            npx tauri build --target ${{ matrix.target }}
+          else
+            npx tauri build --target ${{ matrix.target }} --config src-tauri/tauri.local.conf.json
+          fi
 
       - name: 原生自检（真实窗口、保存、剪贴板）
         if: matrix.selftest
@@ -62,20 +112,30 @@ jobs:
           cat "$XIAOYE_DOWNLOAD_DIR/selftest.txt"
           grep -qx 'selftest ok' "$XIAOYE_DOWNLOAD_DIR/selftest.txt"
 
-      - name: 整理安装包
+      - name: 整理安装包与更新包
         run: |
-          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          bundle=src-tauri/target/${{ matrix.target }}/release/bundle
           release=src-tauri/target/${{ matrix.target }}/release
           mkdir -p out
           case "${{ matrix.name }}" in
             windows-*)
               arch=${{ matrix.name }}; arch=${arch#windows-}
-              cp "$release"/bundle/nsis/*.exe "out/XiaoyeHub-$version-win-$arch-setup.exe"
-              cp "$release/xiaoye-hub.exe" "out/XiaoyeHub-$version-win-$arch-portable.exe" ;;
+              setup=$(ls "$bundle"/nsis/*-setup.exe | head -1)
+              cp "$setup" "out/XiaoyeHub-$VERSION-win-$arch-setup.exe"
+              [ -f "$setup.sig" ] && cp "$setup.sig" "out/XiaoyeHub-$VERSION-win-$arch-setup.exe.sig"
+              cp "$release/xiaoye-hub.exe" "out/XiaoyeHub-$VERSION-win-$arch-portable.exe" ;;
             macos-*)
               arch=${{ matrix.name }}; arch=${arch#macos-}
-              cp "$release"/bundle/dmg/*.dmg "out/XiaoyeHub-$version-mac-$arch.dmg" ;;
+              cp "$bundle"/dmg/*.dmg "out/XiaoyeHub-$VERSION-mac-$arch.dmg"
+              tarball=$(ls "$bundle"/macos/*.app.tar.gz 2>/dev/null | head -1 || true)
+              if [ -n "$tarball" ]; then
+                cp "$tarball" "out/XiaoyeHub-$VERSION-mac-$arch.app.tar.gz"
+                cp "$tarball.sig" "out/XiaoyeHub-$VERSION-mac-$arch.app.tar.gz.sig"
+              fi ;;
           esac
+          if [ "$RELEASE" = "true" ] && ! ls out/*.sig >/dev/null 2>&1; then
+            echo "::error::未找到更新包签名 .sig"; exit 1
+          fi
           ls -la out
 
       - uses: actions/upload-artifact@v4
@@ -84,16 +144,41 @@ jobs:
           path: out/*
           if-no-files-found: error
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+  publish:
+    name: 发布 v${{ needs.version.outputs.version }}
+    needs: [version, build]
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: artifacts/*
-          generate_release_notes: true
+
+      - name: 更新说明
+        run: |
+          prev=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          range=${prev:+$prev..}HEAD
+          git log --no-merges --pretty='- %s' $range | head -30 > notes.md
+          cat notes.md
+
+      - name: 生成 latest.json
+        run: node scripts/make-latest-json.mjs artifacts "$VERSION" "${{ github.repository }}" notes.md
+
+      - name: 创建 Release
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION 已存在，跳过"; exit 0
+          fi
+          gh release create "v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "小野和子 v$VERSION" \
+            --notes-file notes.md \
+            --latest \
+            artifacts/*.exe artifacts/*.dmg artifacts/*.app.tar.gz artifacts/latest.json

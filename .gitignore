@@ -23,6 +23,7 @@ node_modules/
 .ssh/
 *.pem
 *.key
+TAURI_SIGNING_PRIVATE_KEY*
 *.pub
 *ed25519*
 id_rsa*

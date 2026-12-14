@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "小野和子",
   "mainBinaryName": "xiaoye-hub",
-  "version": "1.0.0",
+  "version": "../package.json",
   "identifier": "com.xiaoye.contenthub",
   "build": {
     "frontendDist": "../web",
@@ -16,6 +16,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis", "app", "dmg"],
     "category": "Productivity",
     "shortDescription": "AI 内容研发中枢 · 试点手册与工作簿",
@@ -38,6 +39,13 @@
     "macOS": {
       "signingIdentity": "-",
       "minimumSystemVersion": "10.15"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDUzMTY4QTY3RURGRTNEODMKUldTRFBmN3RaNG9XVTF6WDVEZEtJRk1XaCtZOUQxdU9hbktPaGJWVXpZaldSU0VjeldaNkc3VDkK",
+      "endpoints": ["https://github.com/Murphycx94/BR/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
     }
   }
 }

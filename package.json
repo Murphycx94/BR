@@ -5,8 +5,9 @@
   "private": true,
   "scripts": {
     "dev": "tauri dev",
-    "build": "tauri build",
+    "build": "tauri build --config src-tauri/tauri.local.conf.json",
     "tauri": "tauri",
+    "bump": "node scripts/bump-version.mjs",
     "test": "node scripts/prepare-web.mjs && node test/desktop.test.mjs"
   },
   "devDependencies": {

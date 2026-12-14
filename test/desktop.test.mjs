@@ -19,7 +19,23 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   await page.addInitScript(() => {
     window.calls = []
-    window.__TAURI__ = { core: { invoke: async (cmd, args) => { window.calls.push({ cmd, args }); return true } } }
+    window.listeners = {}
+    // 首次启动检查返回一个新版本；之后可在测试中改写 window.updateResult
+    window.updateResult = { current: '1.0.0', update: { version: '1.0.1', notes: '- 修复若干问题' } }
+    window.__TAURI__ = {
+      core: {
+        invoke: async (cmd, args) => {
+          window.calls.push({ cmd, args })
+          if (cmd === 'check_update') {
+            if (window.updateResult instanceof Error) throw window.updateResult.message
+            return window.updateResult
+          }
+          if (cmd === 'install_update') return new Promise(() => {}) // 真实情况下会重启
+          return true
+        }
+      },
+      event: { listen: async (name, cb) => { window.listeners[name] = cb; return () => delete window.listeners[name] } }
+    }
   })
   await page.addInitScript({ path: path.join(root, 'src-tauri', 'desktop.js') })
   await page.goto(pathToFileURL(path.join(root, 'web', 'index.html')).href)
@@ -62,6 +78,39 @@ try {
 
   await page.setViewportSize({ width: 390, height: 830 })
   assert(await page.evaluate('document.body.scrollWidth') <= 390, '窄窗口无横向滚动')
+
+  // ---- 自动更新卡片 ----
+  await page.setViewportSize({ width: 1300, height: 890 })
+  const card = page.locator('xiaoye-update .card')
+  await card.waitFor({ timeout: 5000 })
+  assert.match(await card.innerText(), /发现新版本 v1\.0\.1[\s\S]*当前版本 v1\.0\.0[\s\S]*修复若干问题/)
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT })
+
+  await page.evaluate(() => { window.calls = [] })
+  await page.evaluate('save()')
+  const saved = Buffer.from((await waitCall('save_file')).data).toString()
+  assert(!saved.includes('xiaoye-update') && !saved.includes('发现新版本'), '离线手册不含更新卡片')
+  assert(await card.isVisible(), '保存后卡片仍在')
+
+  await page.getByRole('button', { name: '立即更新' }).click()
+  await waitCall('install_update')
+  await page.waitForFunction(() => window.listeners['update-progress'])
+  await page.evaluate(() => window.listeners['update-progress']({ payload: [2 * 1048576, 8 * 1048576] }))
+  assert.match(await card.innerText(), /正在下载更新[\s\S]*2\.0 MB \/ 8\.0 MB/)
+  assert.equal(await page.locator('xiaoye-update .bar i').evaluate(e => e.style.width), '25%')
+  await page.evaluate(() => window.listeners['update-progress']({ payload: [8 * 1048576, 8 * 1048576] }))
+  assert.match(await card.innerText(), /正在安装，完成后自动重启/)
+
+  // 手动检查：已是最新 / 网络错误
+  await page.reload()
+  await page.evaluate(() => { window.updateResult = { current: '1.0.1', update: null } })
+  await page.evaluate(() => window.__xiaoyeUpdate.check(true))
+  assert.match(await card.innerText(), /已是最新版本[\s\S]*v1\.0\.1/)
+  await page.evaluate(() => { window.updateResult = new Error('网络不可用') })
+  await page.evaluate(() => window.__xiaoyeUpdate.check(true))
+  assert.match(await card.innerText(), /暂时无法检查更新[\s\S]*网络不可用/)
+  await page.getByRole('button', { name: '关闭' }).click()
+  assert.equal(await page.locator('xiaoye-update').count(), 0, '关闭后卡片移除')
   assert.deepEqual(errors, [])
   console.log('verified')
 } finally {
