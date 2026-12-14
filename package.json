@@ -1,53 +1,16 @@
 {
   "name": "xiaoye-content-hub",
-  "productName": "小野和子",
   "version": "1.0.0",
   "description": "小野和子 AI 内容研发中枢 · 羊毛蚕丝袜试点手册与工作簿（桌面版）",
-  "author": "Xiaoye Content Hub",
-  "license": "UNLICENSED",
   "private": true,
-  "main": "electron/main.js",
   "scripts": {
-    "start": "electron .",
-    "test": "node test/electron.test.mjs",
-    "dist": "electron-builder --publish never",
-    "dist:win": "electron-builder --win --publish never",
-    "dist:mac": "electron-builder --mac --publish never"
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri",
+    "test": "node scripts/prepare-web.mjs && node test/desktop.test.mjs"
   },
   "devDependencies": {
-    "electron": "^39.0.0",
-    "electron-builder": "^26.0.0",
+    "@tauri-apps/cli": "^2.0.0",
     "playwright-core": "^1.50.0"
-  },
-  "build": {
-    "appId": "com.xiaoye.contenthub",
-    "productName": "小野和子",
-    "artifactName": "XiaoyeHub-${version}-${os}-${arch}.${ext}",
-    "directories": { "buildResources": "build", "output": "dist" },
-    "files": ["electron/**", "manual.html", "preview/pilot.xlsx", "package.json"],
-    "win": {
-      "target": [
-        { "target": "nsis", "arch": ["x64", "arm64"] },
-        { "target": "portable", "arch": ["x64"] }
-      ]
-    },
-    "portable": { "artifactName": "XiaoyeHub-${version}-portable.${ext}" },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "shortcutName": "小野和子",
-      "artifactName": "XiaoyeHub-${version}-win-${arch}-setup.${ext}"
-    },
-    "mac": {
-      "category": "public.app-category.productivity",
-      "target": [
-        { "target": "dmg", "arch": ["x64", "arm64"] },
-        { "target": "zip", "arch": ["x64", "arm64"] }
-      ],
-      "identity": "-",
-      "hardenedRuntime": false
-    },
-    "dmg": { "title": "小野和子 ${version}" }
   }
 }

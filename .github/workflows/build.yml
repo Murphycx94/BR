@@ -15,28 +15,73 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        include:
+          - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, selftest: true }
+          - { name: windows-arm64, os: windows-latest, target: aarch64-pc-windows-msvc, selftest: false }
+          - { name: macos-arm64, os: macos-latest, target: aarch64-apple-darwin, selftest: true }
+          - { name: macos-x64, os: macos-latest, target: x86_64-apple-darwin, selftest: false }
     runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
       - run: npm ci
-      - name: 端到端检查
+
+      - name: 页面注入脚本检查
         run: npm test
+
       - name: 打包
-        run: npm run dist
+        run: npx tauri build --target ${{ matrix.target }}
+
+      - name: 原生自检（真实窗口、保存、剪贴板）
+        if: matrix.selftest
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          XIAOYE_SELFTEST: '1'
+        run: |
+          export XIAOYE_DOWNLOAD_DIR="$RUNNER_TEMP/selftest"
+          mkdir -p "$XIAOYE_DOWNLOAD_DIR"
+          bin=src-tauri/target/${{ matrix.target }}/release/xiaoye-hub
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          "$bin" & pid=$!
+          for i in $(seq 120); do [ -f "$XIAOYE_DOWNLOAD_DIR/selftest.txt" ] && break; sleep 1; done
+          sleep 2; kill $pid 2>/dev/null || true
+          ls -la "$XIAOYE_DOWNLOAD_DIR"
+          cat "$XIAOYE_DOWNLOAD_DIR/selftest.txt"
+          grep -qx 'selftest ok' "$XIAOYE_DOWNLOAD_DIR/selftest.txt"
+
+      - name: 整理安装包
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          release=src-tauri/target/${{ matrix.target }}/release
+          mkdir -p out
+          case "${{ matrix.name }}" in
+            windows-*)
+              arch=${{ matrix.name }}; arch=${arch#windows-}
+              cp "$release"/bundle/nsis/*.exe "out/XiaoyeHub-$version-win-$arch-setup.exe"
+              cp "$release/xiaoye-hub.exe" "out/XiaoyeHub-$version-win-$arch-portable.exe" ;;
+            macos-*)
+              arch=${{ matrix.name }}; arch=${arch#macos-}
+              cp "$release"/bundle/dmg/*.dmg "out/XiaoyeHub-$version-mac-$arch.dmg" ;;
+          esac
+          ls -la out
+
       - uses: actions/upload-artifact@v4
         with:
-          name: XiaoyeHub-${{ runner.os }}
-          path: |
-            dist/*.exe
-            dist/*.dmg
-            dist/*.zip
+          name: XiaoyeHub-${{ matrix.name }}
+          path: out/*
           if-no-files-found: error
 
   release:

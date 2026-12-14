@@ -12,7 +12,10 @@
 .DS_Store
 __pycache__/
 node_modules/
-/dist/
+/web/
+/out/
+/src-tauri/target/
+/src-tauri/gen/
 .venv/
 
 # Local credentials and non-template data

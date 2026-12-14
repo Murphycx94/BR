@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "小野和子",
+  "mainBinaryName": "xiaoye-hub",
+  "version": "1.0.0",
+  "identifier": "com.xiaoye.contenthub",
+  "build": {
+    "frontendDist": "../web",
+    "beforeDevCommand": "node scripts/prepare-web.mjs",
+    "beforeBuildCommand": "node scripts/prepare-web.mjs"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "app", "dmg"],
+    "category": "Productivity",
+    "shortDescription": "AI 内容研发中枢 · 试点手册与工作簿",
+    "copyright": "Xiaoye Content Hub",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["SimpChinese", "English"],
+        "displayLanguageSelector": false
+      }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "10.15"
+    }
+  }
+}

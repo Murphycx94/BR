@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "主窗口只开放核心能力；文件、剪贴板、外链均由 Rust 命令处理",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
