@@ -12,6 +12,7 @@
 .DS_Store
 __pycache__/
 node_modules/
+/dist/
 .venv/
 
 # Local credentials and non-template data
