@@ -1,0 +1,28 @@
+# Local screenshots and inspection files
+/check*.png
+/desktop.png
+/mobile.png
+/mnav.png
+/overview.png
+/log
+*.log
+*.inspect.ndjson
+~$*
+*.tmp
+.DS_Store
+__pycache__/
+node_modules/
+.venv/
+
+# Local credentials and non-template data
+.env*
+.ssh/
+*.pem
+*.key
+*.pub
+*ed25519*
+id_rsa*
+/data/
+/exports/
+*.xlsx
+!preview/pilot.xlsx

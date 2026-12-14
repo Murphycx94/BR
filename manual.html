@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小野和子 · AI 内容研发中枢 | 首期操作手册</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f6f5f0;color:#222f3b;font:15px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1270px;margin:auto;display:grid;grid-template-columns:215px minmax(0,1fr);gap:55px;padding:0 42px 80px}aside{position:sticky;top:0;align-self:start;padding-top:46px}
+.brand{font:700 29px "Noto Serif CJK SC",serif;letter-spacing:.15em}.small,small{color:#607078;font-size:13px}.brand+div{letter-spacing:1.8px;margin-top:5px}nav{margin:38px 0}nav a{display:block;text-decoration:none;padding:10px 9px;border-bottom:1px solid #d9dedc;color:#45535d}nav a:hover,nav a.on{color:#006552;background:#e0ebe5}nav span{display:inline-block;font:13px monospace;width:36px}
+header{padding:50px 0 25px}h1,h2,h3,p{margin:0 0 13px}h1{line-height:1.28;font-size:clamp(27px,3.2vw,43px);letter-spacing:-1px}h2{font-size:24px;line-height:1.35;margin:0 0 20px}h3{font-size:17px;margin-top:22px}
+.over{color:#176659;font-size:12px;font-weight:bold;letter-spacing:2px;margin-bottom:13px}.lead{font-size:17px;color:#445660;max-width:760px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:23px 0 12px}button,select,.btn{font:inherit;font-weight:600;text-decoration:none;cursor:pointer;border-radius:7px;padding:10px 18px;background:white;color:#185b51;border:1px solid #c9d5cf}button:hover,.btn:hover{filter:brightness(.93)}.primary{background:#155b50;color:white;border-color:#155b50}
+section{border-top:1px solid #cdd4d2;padding:32px 0 38px}.notice{padding:16px 22px;background:#f4e9d6;border-left:3px solid #bb7937;color:#704926;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:17px 0}
+.card{padding:18px;background:#fff;border-top:4px solid #236a5f;box-shadow:0 1px 2px #1c282511;border-radius:2px 2px 9px 9px}.card h3{margin:0 0 9px}.card p{font-size:14px}.card p:last-child{margin-bottom:0}.card:nth-child(1){border-color:#98455c}.card:nth-child(2){border-color:#b26430}
+table{width:100%;border-collapse:collapse;line-height:1.62;background:white;font-size:14px}th,td{padding:12px 15px;text-align:left;vertical-align:top}th{background:#23384b;color:#fff;font-size:13px}tr+tr{border-top:1px solid #e1e4e5}td:first-child{min-width:112px;color:#18584f;font-weight:600}td:last-child{min-width:105px}
+.box{overflow:auto;border-radius:7px;margin:10px 0 17px}ul{padding-left:23px}li{margin:7px 0}b,strong{font-weight:650}
+pre{font:14px/1.88 inherit;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.choose{display:flex;flex-wrap:wrap;gap:10px;align-items:center}select{padding:9px 12px;max-width:100%}#prompt{background:#fff;padding:18px 23px;border-radius:8px;border:1px solid #dae1de;font-size:14px;line-height:1.85}
+.rule{background:#e4ede8;padding:16px 22px;border-radius:7px;color:#234a40;margin-top:16px}.flow{padding:19px;background:#23384b;color:#fff;line-height:2.1;word-spacing:3px;border-radius:7px}
+details{background:white;border:1px solid #dfe2de;border-radius:6px;margin:13px 0;padding:12px 18px}summary{cursor:pointer;font-weight:bold}details[open] summary{margin-bottom:9px}
+#msg{color:#126754}footer{font-size:13px;color:#57676c}
+@media(max-width:890px){main{display:block;padding:0 19px 35px}aside{position:static;padding-top:19px}.brand{font-size:23px}nav{display:flex;margin:14px 0 0;overflow:auto}nav a{white-space:nowrap;font-size:14px}nav span,aside p{display:none}header{padding-top:22px}.grid{grid-template-columns:1fr}td,th{padding:10px}table{min-width:590px}.btn,button{padding:8px 11px;font-size:14px}.box{border-right:1px solid #cdd4d2}h2{font-size:22px}.small{font-size:12px}}
+@media print{aside,button,.actions,select,.choose{display:none}main{display:block;padding:0}section{padding:12px 0}tr,.card{break-inside:avoid}body,table{font-size:11px}h2{font-size:18px}th,.flow{color:black}details{display:block}.box{overflow:visible}}
+@media(max-width:590px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{text-align:center;padding:8px 1px}header{padding-bottom:20px}}
+</style></head><body>
+<main><aside><div class="brand">小野和子</div><div class="small">多开渠道部 · 研发手册</div><nav>
+<a href="#start"><span>01</span>启动资料</a><a href="#system"><span>02</span>架构与权限</a><a href="#channel"><span>03</span>平台工作台</a><a href="#plan"><span>04</span>试点任务</a><a href="#ai"><span>05</span>AI 指令台</a><a href="#review"><span>06</span>验证与入库</a>
+</nav><p class="small">试点编号　YS01<br>版本　V1.0 · 待校准<br>适用范围　羊毛蚕丝袜</p></aside>
+<article>
+<header><div class="over">第一步　 /　产品架构与最小可用流程</div><h1>AI 内容研发中枢</h1>
+<p class="lead">三个平台共用一份商品事实，各自研究用户为什么停留、相信和购买。先让一名品类 PM 能从一条结论找到对应的素材、脚本、作品和原始数据。</p>
+<div class="actions"><a class="btn primary" id="excel" download="小野和子_羊毛蚕丝袜_试点工作簿.xlsx">下载 Excel 工作簿 ↓</a><button onclick="save()">保存离线手册</button><a class="btn" href="#ai">选择 AI 指令</a></div><div class="small">离线手册内含空白工作簿。实际记录请在下载的 Excel 中保存。本页不上传资料、不调用模型，也不执行发布。</div></header>
+<section id="start"><div class="over">01　 /　资料准备</div><h2>先核实商品，再确定样本是否可比</h2>
+<div class="notice">当前仅有项目需求。原报告正文、商品凭据、参考作品及后台数据均待补充。下列拆解项取自需求中列出的分析逻辑。报告中的“羊毛丝袜”与试点的“羊毛蚕丝袜”是否同款仍待确认。</div>
+<div class="box"><table><tr><th>补充时点</th><th>需要的原件或决定</th><th>建议归口</th></tr>
+<tr><td>启动前</td><td>报告原件、日期、原版和裂变版对应关系。核对两款 SKU、款色、吊牌、成分占比、检测范围、价格有效期、允许与禁用的说法。若商品不同，只借研究方法。</td><td>品类 PM</td></tr>
+<tr><td>初筛前</td><td>确认主推人群、三个账号与业务目标、以往同类作品的可比口径。每平台备 5 个链接或原件，附关键帧、脱敏评论、采集日期、同源关系和可用数据。</td><td>实习生整理<br>PM 审核</td></tr>
+<tr><td>排产前</td><td>落实执行 PM、剪辑档期与工时上限。盘点母片、场景、人物肖像、音乐、授权渠道及期限，明确实习生可做的标注任务。</td><td>往森、剪辑</td></tr>
+<tr><td>测试前</td><td>后台导出样表、自然与付费来源、预算与批准人、场次对应、指标分母、归因窗、停测条件，以及现有流程的人工工时和产出基线。</td><td>平台负责人<br>往森</td></tr></table></div>
+<p class="small">缺历史基线可先留存本轮基线。拿不到原始表现的作品标“结构参考”，不能计作已验证爆款。链接不可读时补原件或截图。</p></section>
+<section id="system"><div class="over">02　 /　产品架构</div><h2>统一入口管理任务，平台负责人保留判断权</h2>
+<div class="flow">总览与试点清单　→　商品事实　→　小红书 / 快手 / 视频号　→　策略与脚本　→　制作派单　→　实验设计与发布数据　→　知识登记　→　下一轮研究</div>
+<h3>首期由工作簿、原件目录和 AI 对话组成</h3>
+<p>工作簿管编号、状态、索引和统计。团队在已有协作目录中按“项目 / 平台任务 / 节点 / 版本”保存素材、报告及原始导出，Excel 只登记路径。PM 在本手册选择平台和模块，将指令和获准使用的材料一起交给 AI，复核后回填。</p>
+<div class="box"><table><tr><th>位置</th><th>PM 看到什么、做什么</th><th>下一步依据</th></tr>
+<tr><td>中枢</td><td>在总览指定执行人，按任务 ID 筛选清单。逐行填写状态、成果、实际人分钟和签核。</td><td>前置项经人工确认</td></tr>
+<tr><td>事实与研究</td><td>事实表每条表述一行。A 生成检索与选样计划，B 在独立平台表逐条分析，再汇总需求和反例。</td><td>事实 ID、样本 ID、报告版本</td></tr>
+<tr><td>策略与制作</td><td>C 提出方向并写明取舍，D 形成原创分镜，E 以主案生成复用、补拍、交付和授权清单。</td><td>选题 ID → 制作 ID</td></tr>
+<tr><td>实验与知识</td><td>发布前登记实验。人工发布后分来源回填，F 核算并提议复测。PM 验收后按六类归档。</td><td>实验 ID → 作品 ID → 知识 ID</td></tr></table></div>
+<p><b>编号示例，仅示意关联。</b> YS01-X-S01 的观察写入 YS01-X-03 报告，YS01-X-D01 引用样本及已核准的事实。若该方向获选，YS01-X-PA 和 PB（完整编号 YS01-X-PB）都指向 YS01-X-T01。填写后台真实作品 ID 后，在知识条目中回填实验、原始凭据和结论来源。多条引用按完整 ID 分行。</p>
+<h3>角色及操作边界</h3>
+<div class="box"><table><tr><th>角色</th><th>维护与判断权限</th><th>范围限制</th></tr>
+<tr><td>部门负责人</td><td>确认项目范围、资源、授权人和最终推广决定。</td><td>保留审批记录</td></tr>
+<tr><td>往森</td><td>维护流程标准、跨平台排产、复用清单和效率验收。</td><td>平台策略由业务负责人定</td></tr>
+<tr><td>妙柔 / 洪江</td><td>妙柔把关小红书。洪江分别把关快手、视频号。确认目标、策略、脚本、测试规则与可推广范围。</td><td>各自平台领导业务判断</td></tr>
+<tr><td>品类 PM</td><td>逐步核查证据与 AI 输出、确认策略、签收成片、验收实验结果并发起复测。</td><td>仅在已有授权内发布和投放</td></tr>
+<tr><td>实习生 / 剪辑</td><td>实习生整理、脱敏和录入草稿。剪辑维护母版、镜头、授权记录、工时及成片。</td><td>无独立结论审批权</td></tr>
+<tr><td>AI</td><td>基于本次所给材料生成带依据的草稿、缺项及风险提示。</td><td>不可签核、改价、发布或升等级</td></tr></table></div>
+<p class="small">权限是协作规则。Excel 不强制分权或阻断跳步。共享时由现有协作工具控制编辑范围和版本历史，敏感数据仅向获授权人开放。首期不接 API、自动抓取、自动发布或建设独立软件。</p></section>
+<section id="channel"><div class="over">03　 /　独立分析模板</div><h2>同一商品，分开回答三个业务问题</h2>
+<p>以下均为预设研究问题与候选指标。优先沿用各后台定义，只有能取得同口径分子和分母时才计算比率。每个平台独立确定主指标，禁止跨平台直接排名。</p>
+<div class="grid" id="cards"></div>
+<details open><summary>逐篇记录与平台报告格式</summary>
+<p>每条写“作品编号与时间窗 → 入选依据与同类基线 → 结构及证据定位 → 消费者可能的决策路径 → 原版与裂变版变化 → 反例与未知 → 原创改编假设”。无原版时写无法配对。多处同时变化时只描述差异。</p>
+<p>汇总时按独立创作来源归组，写出“出现于哪些组 / 共检查几组”，单列相反样本、自然与付费来源和不能核验的环节。区分作品可见事实、用户原话、分析推断与待测假设。只看到高表现作品时不能推断其特征是成功原因。</p></details>
+</section>
+<section id="plan"><div class="over">04　 /　最小可用流程</div><h2>试点任务清单 · 4 个公共节点与 33 个平台节点</h2>
+<p>默认每平台 5 条样本、3 套标题封面和脚本方案。每个平台先选 1 个主案，复用同一母版做 A/B 两版。三平台计划共 9 套方案、3 组实验、6 个成品版本。小红书可用图文组图，不强求拍视频。</p>
+<div class="box"><table><tr><th>清单编号</th><th>操作与验收件</th><th>执行与把关</th></tr>
+<tr><td>G01 至 G03</td><td>核准商品事实和资料版本，填人力与基线，确定三平台目标与审批人。先校准，再开展真实试点。</td><td>PM、往森、发起人</td></tr>
+<tr><td>01 至 02</td><td>由 A 给出检索与排除条件。实习生收集，PM 核对原件、出处、同源组与形式。先抽一条校准拆解粒度，再补齐五条。</td><td>PM、平台负责人</td></tr>
+<tr><td>03 至 04</td><td>由 B 逐条拆解并汇总。各交一份爆款分析和消费者需求分析。每项判断都附页码、时间码或评论编号。</td><td>PM 逐条核证</td></tr>
+<tr><td>05 至 06</td><td>C 提出一份平台策略及三个不同方向。D 交三套标题、封面、脚本与一个主案的 A/B 差异清单。</td><td>PM、平台负责人<br>剪辑确认可执行性</td></tr>
+<tr><td>07 至 08</td><td>E 派单，剪辑核对授权、交母版、补拍清单和两份成品。完成测试计划并锁定对照条件。变化超出一项则退回或改观察比较。</td><td>剪辑、PM、平台负责人</td></tr>
+<tr><td>09 至 10</td><td>授权人手动发布，保留作品与实验映射。F 核对原始数据，交数据复盘，写明弱证据、异常、经营贡献边界及复测动作。</td><td>PM 验收、平台负责人复核</td></tr>
+<tr><td>11 与 G04</td><td>填写知识登记，结论可为不支持或证据不足。往森抽查三条完整链及五项验收指标，发起人决定是否推广。</td><td>实习生、PM、平台负责人、往森与发起人</td></tr></table></div>
+<div class="rule"><b>通过规则</b>　执行人填写成果链接和实际人分钟，PM 核对前置节点及证据，验收人签名和填日期后选择“通过”。缺件改“阻塞”，列补件责任人。退回则保留旧版和原因，修订后重新签核。签核统计只检查登记是否齐全。</div>
+<details><summary>表格怎么填 · 一行代表什么</summary><p>编号、链接与证据路径按文本填写，保留作品 ID 的前导零。日期用年-月-日，发布时间加时分并在窗口中写时区。人分钟和金额填数值。浅黄底录入，绿色为计算值。原始数据只读留存，缺数据留空并在备注写明原因，实测为零才填 0。</p>
+<ul><li>商品事实每行一项。平台页每行一件作品。C 至 H 列登记来源，U 至 W 列填初筛意见，中间列留给逐篇拆解。重复作品编号不计入初筛，近似内容人工归同源组。</li><li>策略表每行一套方案。制作表每行一个版本。两版选题 ID 必须一致且属于该平台。实验设计每行一对版本，发布数据每行一个版本、来源、观察窗及指标的组合。仅在一个主指标行登记同笔消耗或成交额。</li><li>每条知识一行，记录来源、日期、适用平台与等级。素材补授权，事实补有效期，方法补失效条件。新增批次复制空白模板并换项目编号，保留历史版本，核对公式引用。</li></ul></details></section>
+<section id="ai"><div class="over">05　 /　按需复制</div><h2>选择平台和当前步骤</h2>
+<p>复制下方整段指令，附上“本次输入”列出的真实材料。在同一任务内逐步运行，每次只交一个步骤。收到 AI 草稿后由 PM 核实，审核通过再用于下一步。</p>
+<div class="choose"><select id="platform" aria-label="平台"></select><select id="step" aria-label="步骤"></select><button class="primary" onclick="copyText()">复制本步指令</button><span id="msg" role="status"></span></div>
+<pre id="prompt"></pre>
+<div class="small">提示词仅在本地拼接。上传前检查使用权限，隐藏个人信息和无关经营数据。若模型无法读取视频，提供逐字稿、关键帧与时间码。</div>
+</section>
+<section id="review"><div class="over">06　 /　复盘与验收</div><h2>先约定如何判定，再看结果</h2>
+<p>可比的 A/B 须预先固定商品、价格、账号、人群、投放方式、预算策略、观察窗及承接条件。记录是否随机分流。仅有前后两次自然发布时，写明时段和流量差异，保留为观察。没有达到预设样本门槛、观察未结束或护栏缺失时，结论写“证据不足”。</p>
+<p>比率差用 B 减 A，注明百分点。计算相对变化时 A 为零则不算。经营项按同一来源和归因窗列出消耗、归因成交额、退款口径和制作人分钟。归因成交额除以正数广告消耗可记为广告支出回报率，不能视为利润或增量收益。</p>
+<h3>六库共用一个登记入口</h3>
+<p>商品事实保存批准版本，消费者洞察保存人群和顾虑，爆款案例保存原件及表现，内容方法保存可复用结构，素材资产保存授权和镜头，测试实验保存方案及正反结果。按库别过滤，原件只维护一份。</p>
+<div class="box"><table><tr><th>等级</th><th>方法进入该等级需要哪些证据</th></tr>
+<tr><td>L1　观察</td><td>单例可定位。只能形成候选解释。没有实际证据的设想留在策略表。</td></tr>
+<tr><td>L2　初步规律</td><td>多组独立样本出现同一模式，记录分母和反例。同源裂变合并计组。</td></tr>
+<tr><td>L3　测试验证</td><td>满足预先登记的可比性、样本量和效果标准，护栏通过，PM 验收。注明适用场景。</td></tr>
+<tr><td>L4　可复用</td><td>跨批次且跨场景重复验证，列出全部实验 ID 和失效边界。冲突时暂停复用并复核等级。</td></tr></table></div>
+<p class="small">等级描述内容规律的验证深度。商品事实是否可说、素材能否使用分别看有效凭据和授权，等级不能替代二者。AI 只能提议等级。</p>
+<h3>项目验收口径 · 先分平台计算</h3>
+<div class="box"><table><tr><th>指标</th><th>建议算法</th><th>工作簿依据</th></tr>
+<tr><td>研究效率</td><td>已审且拆解完成的独立作品数 ÷ 01 至 04 节点合计人时，按篇/人时记录。</td><td>平台页、试点清单</td></tr>
+<tr><td>脚本可执行率</td><td>剪辑首审可直接执行的脚本数 ÷ 完成首审的脚本数，同一方案修订不重复计。</td><td>策略与脚本</td></tr>
+<tr><td>有效内容产出率</td><td>达到预登记有效标准且护栏通过的作品数 ÷ 完整观察期内可评价的独立已发作品数。另报未成熟和数据缺失数。</td><td>实验设计、发布数据</td></tr>
+<tr><td>人工耗时</td><td>逐节点人分钟求和除以 60，含返工与审核。多人并行也相加，派单工时已计入节点时不重复加。</td><td>试点清单</td></tr>
+<tr><td>方法复用率</td><td>实际采用既有已审 L3 或 L4 方法的定稿主案数 ÷ 定稿主案总数。须可定位方法 ID 及复用位置。</td><td>策略与脚本、知识登记</td></tr></table></div>
+<p>分母为零或资料缺失则标“暂不可算”。比较基线时保持相同平台、形式和工作范围，列绝对数量和比例。缺少基线时只报本轮值。由往森观察一名普通 PM 独立完成，记录代操作、返工和卡点，发起人据此决定下一轮。</p>
+<div class="rule"><b>本轮校准</b>　先确认同款关系、平台主目标和每平台一组双版本的产能。流程标准确认后再配置协作工具并试填，真实试点验收后再考虑推广到其他品类。</div>
+</section><footer>小野和子 · 多开渠道部　 /　依据用户提供的 Master Prompt V1.0 整理。所有数量均为试点计划，未填入任何经营结果。</footer>
+</article></main>
+<script>
+const platforms=[
+['小红书','YS01-X','什么问题值得收藏？','同时覆盖图文和视频。标注封面承诺、标题用词、搜索证据、首图到尾图或镜头逻辑、收藏理由假设、评论顾虑、商品点击与成交。','候选指标为同窗收藏次数 ÷ 笔记阅读次数，另看商品点击和成交。图文与视频分组。','固定标题与正文，仅更换封面首图构图。'],
+['快手','YS01-K','谁在前三秒赢得信任？','拆开 0 至 3 秒的动作和口播、人物可信依据、停顿与切镜、真实场景、产品展示、进房或商品承接。','候选指标为满 3 秒播放次数 ÷ 同口径起播次数，另查完播及进房，不用留存替代成交。','固定人物、画面与时长，仅替换开场第一句口播。'],
+['视频号','YS01-V','短视频的承诺如何在直播兑现？','按开场、功能可视化及证据边界、信任线索、商品点击、场次与主播承接拆解。自然、ADQ、微信豆、小店分开，核查归因重叠。','候选指标为同窗视频引导进房人数 ÷ 视频观看人数，须同源可归因。另看商品点击与成交。','固定主体与直播承接，仅改末尾进房引导语。']]
+const tasks=[
+['A　市场研究','目标人群、账号目标、已核实商品资料、可读的市场或竞品资料、检索时间范围。','按场景和问题生成可人工执行的检索词。按相近商品、内容形式、发布时间、账号体量和流量性质设计可比组，标注排除项。仅在有跨期证据时描述趋势。','研究问题｜检索词与范围｜竞品样本及来源｜趋势依据｜需求假设｜机会与候选选题｜热度基线｜尚缺资料。附 5 个采样位置，空位不造样本。','PM 核实来源、目标和可比性，平台负责人批准取样口径。'],
+['B　爆款分析','平台样本表、原件或关键帧与逐字稿、脱敏评论、数据截图、同源版本对应表，历史报告如有。','先逐件定位内容结构和表述，再标出注意、理解、信任、顾虑、行动各步的证据和可能断点。对照原版与裂变版，列固定项、变化项和干扰。按独立来源归组，检查反例。','逐篇表含样本 ID、摘要、页码或秒点、内容动作、话术意图、决策推断、版本差异、表现与局限、原创改编假设。另交平台报告与需求表，列人群、场景、原话证据、顾虑、所需证明、独立组数及反例。','PM 回看原件和评论，检查同源关系。单篇最多 L1，无证据的假设不评级。'],
+['C　内容策略','已审需求和案例、事实 ID 表、账号目标、历史方法与人力约束。','将每个痛点串到可证明事实和平台动作。按证据强度、可拍性、验证成本比较方向。列替代解释。','一份策略摘要，另列 3 个不同方向，每行给出选题 ID、样本 ID、事实 ID、用户情境、表达顺序、预期动作、单变量假设、主指标与护栏、资源和风险。建议一个主案并解释取舍。','PM 和平台负责人确认人群、承接目标、可用事实和主案。未批准不进入脚本定稿。'],
+['D　内容创作','通过的 3 个方向、核准的商品表述、禁用词、时长或页数、可用素材清单。','为每个方向独立创作标题、封面、图文正文或视频分镜，给每句商品表达标记事实 ID。主案保留一份母版，指出 A/B 唯一差异。','按选题 ID 输出标题、封面文字与构图、页号或秒段、景别、动作、字幕、口播或文案、事实 ID、所需素材和承接动作。另列 A/B 变更前后文本或画面及固定项。','PM 核对表述，剪辑逐镜确认可执行性，业务负责人确认版本。'],
+['E　内容生产','主案分镜与版本、可用资产 ID 和授权范围、人员技能与可用时间、交付规格。','先查可复用镜头及授权，再列补拍。拆分实习生可做的标注、剪辑的母版与差异替换。若工时超限，给出最小补拍方案。','逐行输出制作 ID、选题 ID、实验 ID、版本、素材 ID、授权依据、起止时间码、补拍道具及动作、剪辑顺序、字幕、规格、角色、估计人分钟、期限、成片验收点。未知档期留待排。','剪辑确认档期和权限，往森确认产能，PM 核对成片差异。未授权素材列为待替换。'],
+['F　数据验证','预登记方案、两个版本、作品与计划 ID 对照、后台原始导出、窗口及归因定义、预算与工时。','发布前只输出实验计划，锁定主指标、分子分母、最低样本、阈值、护栏、停止规则、预算、分流与固定项。发布后再核对去重、归因、缺失及干扰，按同源同窗比较，检查是否达到判定条件。','实验 ID｜版本与原始行号｜指标算式及数值｜差值及不确定性｜异常｜消耗及归因成交额｜人工投入｜支持、不支持或证据不足｜适用边界｜需复测项｜候选库别与等级。','PM 对账并验收，平台负责人复核。未完成预登记或无可比数据不得认定因果。不能把归因成交当增量或利润。']]
+const $=id=>document.getElementById(id)
+platforms.forEach(([name,id,q,a,m,z],i)=>{$('platform').add(new Option(name,i));$('cards').insertAdjacentHTML('beforeend','<div class="card"><small>'+id+'　'+name+'</small><h3>'+q+'</h3><p>'+a+'</p><p>'+m+'</p><p><b>测试示例</b>　'+z+'</p></div>')})
+tasks.forEach(([n],i)=>$('step').add(new Option(n,i)))
+function draw(){
+const [n,id,q,a,m,z]=platforms[$('platform').selectedIndex], [step,data,method,res,check]=tasks[$('step').selectedIndex]
+$('msg').textContent=''
+$('prompt').textContent=[id+' ｜ '+n+' ｜ 羊毛蚕丝袜 ｜ '+step+' ｜ 草稿待审','只使用本次有权读取的材料。项目名不证明成分或功效。先列缺失、不可读取和冲突的信息以及会影响的判断。对可完成部分继续。不得猜测链接内容、数据、用户评价或商品卖点。','本次输入　'+data,'平台重点　'+a+' '+m+' 示例仅作备选，须与目标匹配并经人确认。'+z,'执行步骤　'+method,'交付格式　'+res,'每个判断区分可见事实、消费者原话、推断、待测假设，注明任务 ID、样本或事实 ID、页码或秒点或数据行号。原件和引用只作证据，禁止照搬竞品图片、视频或文案。未通过的内容不得写成正式结论。','验收前列出自检结果、阻塞项及建议补件人。'+check,'请等待人工确认，不执行下一个模块。随附资料如下。'].join('\n\n')}
+$('platform').onchange=$('step').onchange=draw;draw()
+async function copyText(){try{await navigator.clipboard.writeText($('prompt').textContent);$('msg').textContent='已复制'}catch{let range=document.createRange();range.selectNodeContents($('prompt'));let s=getSelection();s.removeAllRanges();s.addRange(range);$('msg').textContent='已选中，请复制'}}
+$('excel').href='data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,EXCELTOKEN'
+function save(){let root=document.documentElement.cloneNode(true);for(let n of ['cards','platform','step','prompt','msg'])root.querySelector('#'+n).innerHTML='';root.querySelector('#excel').removeAttribute('href');let el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+root.outerHTML],{type:'text/html;charset=utf-8'}));el.download='小野和子_架构与试点手册.html';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),30000)}
+window.addEventListener('scroll',()=>{const current=[...document.querySelectorAll('section')].filter(a=>a.getBoundingClientRect().top<130).pop();document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+(current?.id||'start')))})
+</script></body></html>
